@@ -3,11 +3,21 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, Layers, Shield, User, TrendingUp, Wallet } from 'lucide-react'
+import { Eye, EyeOff, Shield, User } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuthStore } from '@/store/authStore'
 import { Role } from '@/types'
 import { cn } from '@/lib/utils'
+
+const MONTHS = ['O', 'N', 'D', 'J', 'F', 'M', 'A']
+const SPEND_VALS = [62, 78, 55, 90, 45, 70, 85]
+const MAX_VAL = 90
+
+const TRANSACTIONS = [
+  { id: 'S', name: 'Salary credit', cat: 'Income', amt: '+₹85,000', credit: true },
+  { id: 'Z', name: 'Zomato', cat: 'Food & Drink', amt: '−₹649', credit: false },
+  { id: 'A', name: 'Amazon', cat: 'Shopping', amt: '−₹2,399', credit: false },
+]
 
 export default function LoginPage() {
   const router = useRouter()
@@ -20,11 +30,9 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
 
-  // Redirect if already authenticated
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated)
       router.replace(role === 'admin' ? '/admin/dashboard' : '/users/dashboard')
-    }
   }, [isAuthenticated, role, router])
 
   const validate = () => {
@@ -40,7 +48,6 @@ export default function LoginPage() {
   const handleLogin = async () => {
     if (!validate()) return
     setIsLoading(true)
-    // Simulate API call
     await new Promise((r) => setTimeout(r, 800))
     login(email, selectedRole)
     toast.success(`Welcome back! Signed in as ${selectedRole === 'admin' ? 'Administrator' : 'User'}`)
@@ -48,191 +55,207 @@ export default function LoginPage() {
     setIsLoading(false)
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleLogin()
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-      <div className="relative w-full max-w-6xl overflow-hidden rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xl)]">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-36 -right-40 w-96 h-96 rounded-full bg-emerald-500 opacity-[0.06] blur-3xl" />
-          <div className="absolute -bottom-36 -left-40 w-96 h-96 rounded-full bg-sky-500 opacity-[0.06] blur-3xl" />
+    <div className="grid h-screen grid-cols-1 lg:grid-cols-2 overflow-hidden">
+
+      {/* ── LEFT PANEL ── */}
+      <div className="relative hidden lg:flex flex-col gap-8 p-12 bg-[#0f1f2e] overflow-hidden">
+        {/* decorative rings */}
+        <div className="pointer-events-none absolute -top-20 -right-24 w-80 h-80 rounded-full border border-emerald-500/10" />
+        <div className="pointer-events-none absolute -bottom-16 -left-16 w-52 h-52 rounded-full border border-emerald-500/8" />
+
+        {/* Logo */}
+        <div className="flex items-center gap-2.5 relative z-10">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 font-semibold text-sm">
+            ₹
+          </div>
+          <span className="text-slate-200 text-sm font-medium tracking-wide">FinFlow</span>
         </div>
 
-        <div className="grid min-h-[560px] grid-cols-1 lg:grid-cols-[1.3fr_1fr]">
-          <div className="relative hidden lg:flex flex-col justify-between gap-8 p-12 text-white bg-gradient-to-br from-emerald-500 via-cyan-500 to-slate-800">
-            <div className="relative z-10 space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-lg">
-                  <Layers size={22} className="text-white" />
-                </div>
-                <span className="text-xl font-semibold tracking-tight">FinFlow</span>
+        {/* Headline */}
+        <div className="relative z-10">
+          <h2 className="text-slate-100 text-2xl font-medium leading-snug">
+            Your complete financial<br />picture, at a glance.
+          </h2>
+          <p className="mt-2.5 text-slate-400 text-[13px] leading-relaxed max-w-sm">
+            Live dashboards, smart analytics, and real-time alerts — all in one secured place.
+          </p>
+        </div>
+
+        {/* Mock Dashboard */}
+        <div className="relative z-10 bg-[#0b1724] rounded-2xl border border-[#1e3a52] p-5 flex flex-col gap-3 flex-1">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-500 text-[10px] uppercase tracking-widest">Overview · Apr 2026</span>
+            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full px-2.5 py-0.5">● Live</span>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { label: 'Balance', val: '₹2.4L', chg: '↑ 8.2%', up: true },
+              { label: 'Spent', val: '₹38K', chg: '↑ 4.1%', up: false },
+              { label: 'Saved', val: '₹12K', chg: '↑ 12%', up: true },
+            ].map((s) => (
+              <div key={s.label} className="bg-[#091520] rounded-xl border border-[#1e3a52] p-2.5">
+                <div className="text-slate-500 text-[10px] mb-1">{s.label}</div>
+                <div className="text-slate-200 text-sm font-medium">{s.val}</div>
+                <div className={cn('text-[10px] mt-1', s.up ? 'text-emerald-400' : 'text-red-400')}>{s.chg}</div>
               </div>
-              <div className="space-y-4">
-                <h2 className="text-4xl font-semibold leading-tight">Your money, under control.</h2>
-                <p className="max-w-sm text-base text-white/85">
-                  Track every rupee, understand your spending patterns, and build financial confidence with a clean, secure dashboard.
-                </p>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { icon: <Shield size={16} />, label: 'Bank-grade security' },
-                  { icon: <TrendingUp size={16} />, label: 'Real-time insights & alerts' },
-                  { icon: <Wallet size={16} />, label: 'Smart spending analytics' },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center gap-3 rounded-3xl bg-white/10 p-4">
-                    <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center">
-                      {item.icon}
-                    </div>
-                    <p className="text-sm font-medium text-white">{item.label}</p>
-                  </div>
-                ))}
-              </div>
+            ))}
+          </div>
+
+          {/* Bar chart */}
+          <div className="bg-[#091520] rounded-xl border border-[#1e3a52] p-3">
+            <div className="text-slate-500 text-[10px] mb-2">Monthly spending</div>
+            <div className="flex items-end gap-1.5 h-12">
+              {SPEND_VALS.map((v, i) => (
+                <div
+                  key={i}
+                  className={cn('flex-1 rounded-t-sm', i === SPEND_VALS.length - 1 ? 'bg-emerald-400' : 'bg-[#1e3a52]')}
+                  style={{ height: `${Math.round((v / MAX_VAL) * 100)}%` }}
+                />
+              ))}
             </div>
-            <div className="relative z-10 flex items-center justify-between rounded-3xl bg-white/10 p-5 border border-white/10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/75">FinanceOS</p>
-                <p className="mt-2 text-sm text-white/90">Built for demo purposes.</p>
-              </div>
-              <div className="w-14 h-14 rounded-3xl bg-white/10 flex items-center justify-center">
-                <span className="text-lg font-semibold text-white">₹</span>
-              </div>
+            <div className="flex gap-1.5 mt-1.5">
+              {MONTHS.map((m) => (
+                <div key={m} className="flex-1 text-center text-[9px] text-slate-600">{m}</div>
+              ))}
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            className="relative z-10 px-8 py-10 sm:px-10 sm:py-12"
-          >
-            <div className="flex items-center gap-3 mb-8 justify-center lg:justify-start">
-              <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-md">
-                <Layers size={20} className="text-white" />
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-text-3)]">FinFlow</p>
-                <h1 className="text-3xl font-semibold text-[var(--color-text)]">Welcome back</h1>
-              </div>
-            </div>
-
-            <div className="bg-[var(--color-surface)] rounded-3xl border border-[var(--color-border)] shadow-sm overflow-hidden">
-              <div className="px-8 pt-8 pb-6 border-b border-[var(--color-border)]">
-                <p className="text-sm text-[var(--color-text-2)]">
-                  Sign in to your finance dashboard
-                </p>
-              </div>
-
-              <div className="px-8 py-6 space-y-5">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-text-3)] mb-2">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: '' })) }}
-                    onKeyDown={handleKeyDown}
-                    placeholder="you@company.com"
-                    className={cn(
-                      'input',
-                      errors.email && 'border-red-500 focus:ring-red-500'
-                    )}
-                  />
-                  {errors.email && (
-                    <p className="mt-1.5 text-xs text-red-500">{errors.email}</p>
-                  )}
+          {/* Transactions */}
+          <div className="flex flex-col gap-1.5">
+            <div className="text-slate-500 text-[10px] uppercase tracking-widest">Recent transactions</div>
+            {TRANSACTIONS.map((t) => (
+              <div key={t.id} className="flex items-center gap-2.5 bg-[#091520] rounded-xl border border-[#1e3a52] px-3 py-2">
+                <div className={cn(
+                  'w-6 h-6 rounded-lg text-xs font-semibold flex items-center justify-center flex-shrink-0',
+                  t.credit ? 'bg-emerald-500/15 text-emerald-400' : t.id === 'Z' ? 'bg-red-500/15 text-red-400' : 'bg-blue-500/15 text-blue-400'
+                )}>
+                  {t.id}
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-text-3)] mb-2">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({ ...p, password: '' })) }}
-                      onKeyDown={handleKeyDown}
-                      placeholder="••••••••"
-                      className={cn(
-                        'input pr-10',
-                        errors.password && 'border-red-500 focus:ring-red-500'
-                      )}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((p) => !p)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-3)] hover:text-[var(--color-text-2)] transition-colors"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                  {errors.password && (
-                    <p className="mt-1.5 text-xs text-red-500">{errors.password}</p>
-                  )}
+                <div className="flex-1 min-w-0">
+                  <div className="text-slate-300 text-[12px]">{t.name}</div>
+                  <div className="text-slate-600 text-[10px]">{t.cat}</div>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-text-3)] mb-2">
-                    Sign In As
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {([
-                      { role: 'admin', label: 'Admin', sub: 'Full access', Icon: Shield },
-                      { role: 'user', label: 'User', sub: 'View only', Icon: User },
-                    ] as const).map(({ role, label, sub, Icon }) => (
-                      <button
-                        key={role}
-                        onClick={() => setSelectedRole(role)}
-                        className={cn(
-                          'flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all duration-150',
-                          selectedRole === role
-                            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10'
-                            : 'border-[var(--color-border)] bg-[var(--color-surface-2)] hover:border-[var(--color-border-2)]'
-                        )}
-                      >
-                        <div className={cn(
-                          'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0',
-                          selectedRole === role
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-[var(--color-surface-3)] text-[var(--color-text-3)]'
-                        )}>
-                          <Icon size={15} />
-                        </div>
-                        <div>
-                          <div className={cn(
-                            'text-sm font-semibold',
-                            selectedRole === role ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--color-text)]'
-                          )}>{label}</div>
-                          <div className="text-xs text-[var(--color-text-3)]">{sub}</div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleLogin}
-                  disabled={isLoading}
-                  className="btn-primary w-full justify-center py-3 text-base mt-2 disabled:opacity-70"
-                >
-                  {isLoading ? (
-                    <span className="flex items-center gap-2">
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Signing in...
-                    </span>
-                  ) : 'Sign in to Dashboard'}
-                </button>
+                <div className={cn('text-[12px] font-medium', t.credit ? 'text-emerald-400' : 'text-red-400')}>{t.amt}</div>
               </div>
-            </div>
-          </motion.div>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* ── RIGHT PANEL ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
+        className="flex items-center justify-center px-8 py-12 bg-[var(--color-bg)] border-l border-[var(--color-border)]"
+      >
+        <div className="w-full max-w-sm flex flex-col gap-5">
+          {/* Logo + heading */}
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-semibold text-sm">₹</div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-text-3)]">FinFlow</p>
+              <h1 className="text-2xl font-medium text-[var(--color-text)]">Welcome back</h1>
+            </div>
+          </div>
+          <p className="text-sm text-[var(--color-text-2)] -mt-2">Sign in to your finance dashboard</p>
+          <hr className="border-t border-[var(--color-border)]" />
+
+          {/* Email */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-3)]">Email Address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: '' })) }}
+              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+              placeholder="you@company.com"
+              className={cn('input', errors.email && 'border-red-500 focus:ring-red-500')}
+            />
+            {errors.email && <p className="text-xs text-red-500">{errors.email}</p>}
+          </div>
+
+          {/* Password */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-3)]">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({ ...p, password: '' })) }}
+                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                placeholder="••••••••"
+                className={cn('input pr-10', errors.password && 'border-red-500 focus:ring-red-500')}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-3)] hover:text-[var(--color-text-2)] transition-colors"
+              >
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+            {errors.password && <p className="text-xs text-red-500">{errors.password}</p>}
+          </div>
+
+          {/* Role */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-3)]">Sign In As</label>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { role: 'admin', label: 'Admin', sub: 'Full access', Icon: Shield },
+                { role: 'user', label: 'User', sub: 'View only', Icon: User },
+              ] as const).map(({ role, label, sub, Icon }) => (
+                <button
+                  key={role}
+                  onClick={() => setSelectedRole(role)}
+                  className={cn(
+                    'flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all',
+                    selectedRole === role
+                      ? 'border-emerald-500 bg-emerald-500/5'
+                      : 'border-[var(--color-border)] bg-[var(--color-surface-2)] hover:border-[var(--color-border-2)]'
+                  )}
+                >
+                  <div className={cn(
+                    'w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0',
+                    selectedRole === role ? 'bg-emerald-500 text-white' : 'bg-[var(--color-surface-3)] text-[var(--color-text-3)]'
+                  )}>
+                    <Icon size={13} />
+                  </div>
+                  <div>
+                    <div className={cn('text-sm font-medium', selectedRole === role ? 'text-emerald-500' : 'text-[var(--color-text)]')}>{label}</div>
+                    <div className="text-[11px] text-[var(--color-text-3)]">{sub}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogin}
+            disabled={isLoading}
+            className="btn-primary w-full justify-center py-2.5 text-sm disabled:opacity-70"
+          >
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Signing in…
+              </span>
+            ) : 'Sign in to Dashboard'}
+          </button>
+
+          <p className="text-center text-xs text-[var(--color-text-3)]">
+            Don't have an account?{' '}
+            <span className="text-emerald-500 cursor-pointer hover:underline">Request access</span>
+          </p>
+        </div>
+      </motion.div>
     </div>
   )
 }
