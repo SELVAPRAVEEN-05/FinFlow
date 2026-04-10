@@ -251,7 +251,7 @@ export default function LoginPage() {
           </button>
 
           <p className="text-center text-xs text-[var(--color-text-3)]">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <span className="text-emerald-500 cursor-pointer hover:underline">Request access</span>
           </p>
         </div>

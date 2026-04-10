@@ -26,7 +26,7 @@ export function DashboardContent() {
 
   useEffect(() => {
     loadTransactions()
-  }, [])
+  }, [loadTransactions])
 
   // Month-over-month change
   const prevMonth = monthlyData.length >= 2 ? monthlyData[monthlyData.length - 2] : null

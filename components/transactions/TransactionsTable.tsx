@@ -119,7 +119,7 @@ export function TransactionsTable() {
         pages.push('...')
       }
     }
-    return [...new Set(pages)]
+    return Array.from(new Set(pages))
   }
 
   return (
